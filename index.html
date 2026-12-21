@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#196 Survey Builder Pro - Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="4" fill="#ffffff" stroke="#0e7c72" stroke-width="3"/><rect x="18" y="3" width="12" height="7" rx="2" fill="#0e7c72"/><path d="M16 20h16M16 27h16M16 34h9" stroke="#0e7c72" stroke-width="3" stroke-linecap="round"/></svg>
+    <div>
+      <h1>OpinionDesk</h1>
+      <p class="sub">#196 | Survey Builder Pro | <span class="lvl">Advanced</span></p>
+    </div>
+  </div>
+  <div class="head-stats">
+    <div><strong id="statSurveys">-</strong><span>Surveys</span></div>
+    <div><strong id="statActive">-</strong><span>Active</span></div>
+    <div><strong id="statResponses">-</strong><span>Responses</span></div>
+    <div><strong id="statQuestions">-</strong><span>Questions</span></div>
+  </div>
+</header>
+
+<div class="banner">Demo survey builder. Surveys and responses are stored only in this browser (localStorage) - no link is published and no respondent data leaves this device. Seeded surveys include clearly labelled sample responses.</div>
+
+<nav class="tabs" aria-label="Sections">
+  <button type="button" class="tab active" data-tab="surveys">My Surveys</button>
+  <button type="button" class="tab" data-tab="builder">Builder</button>
+  <button type="button" class="tab" data-tab="results">Results</button>
+</nav>
+
+<main>
+  <section id="tab-surveys" class="panel active">
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="Search surveys by title" aria-label="Search surveys">
+      <select id="statusFilter" aria-label="Status filter">
+        <option value="">All statuses</option><option value="draft">Draft</option>
+        <option value="active">Active</option><option value="closed">Closed</option>
+      </select>
+      <select id="sortSelect" aria-label="Sort surveys">
+        <option value="new">Newest first</option><option value="title">Title A-Z</option>
+        <option value="responses">Most responses</option>
+      </select>
+      <button type="button" id="newSurveyBtn" class="btn primary">+ New survey</button>
+    </div>
+    <p id="surveyCount" class="muted"></p>
+    <div id="surveyGrid" class="grid"></div>
+    <p id="surveyEmpty" class="empty" hidden>No surveys match. Create a new survey to get started.</p>
+
+    <hr>
+    <h3>Import survey (JSON)</h3>
+    <p class="muted">Paste a survey JSON object exported from OpinionDesk. It is validated and added as a new draft with no responses.</p>
+    <textarea id="importText" rows="4" placeholder="Paste survey JSON here"></textarea>
+    <div class="actions">
+      <button type="button" id="importBtn" class="btn">Import survey</button>
+    </div>
+    <p id="importMsg" class="muted" role="status"></p>
+  </section>
+
+  <section id="tab-builder" class="panel">
+    <h2 id="builderTitle">Build a survey</h2>
+    <form id="surveyForm" novalidate>
+      <div class="form-grid">
+        <label>Survey title *
+          <input id="fTitle" type="text" maxlength="90" placeholder="e.g. Customer Satisfaction 2026">
+        </label>
+        <label>Status
+          <select id="fStatus">
+            <option value="draft">Draft (not taking responses)</option>
+            <option value="active">Active (taking responses)</option>
+            <option value="closed">Closed</option>
+          </select>
+        </label>
+      </div>
+      <label class="full">Description (shown to respondents)
+        <textarea id="fDesc" rows="2" maxlength="400" placeholder="What is this survey about? How long does it take?"></textarea>
+      </label>
+      <h3>Questions</h3>
+      <div id="questionEditor"></div>
+      <div class="add-row">
+        <span class="muted">Add question:</span>
+        <button type="button" class="btn small" data-add-q="text">Text answer</button>
+        <button type="button" class="btn small" data-add-q="mcq">Multiple choice</button>
+        <button type="button" class="btn small" data-add-q="rating">Rating scale</button>
+        <button type="button" class="btn small" data-add-q="yesno">Yes / No</button>
+      </div>
+      <p id="formError" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="submit" id="saveSurveyBtn" class="btn primary">Save survey</button>
+        <button type="button" id="cancelEditBtn" class="btn ghost" hidden>Cancel edit</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="tab-results" class="panel">
+    <div class="toolbar">
+      <select id="resultsSelect" aria-label="Choose survey for results"></select>
+      <button type="button" id="exportJsonBtn" class="btn">Export responses JSON</button>
+      <button type="button" id="exportCsvBtn" class="btn">Export responses CSV</button>
+      <button type="button" id="exportSurveyBtn" class="btn ghost">Export survey JSON</button>
+    </div>
+    <p id="exportMsg" class="muted" role="status"></p>
+    <div id="resultsBody"></div>
+    <p id="resultsEmpty" class="empty" hidden>No responses yet for this survey. Take the survey to add the first response.</p>
+    <h3>Individual responses</h3>
+    <div id="responseList"></div>
+  </section>
+</main>
+
+<div id="takeOverlay" class="overlay" hidden>
+  <div class="take-card" role="dialog" aria-modal="true" aria-labelledby="takeTitle">
+    <div class="take-head">
+      <div>
+        <h2 id="takeTitle">Survey</h2>
+        <p id="takeDesc" class="muted"></p>
+      </div>
+      <button type="button" id="closeTakeBtn" class="btn ghost">Close</button>
+    </div>
+    <form id="takeForm" novalidate>
+      <div id="takeQuestions"></div>
+      <p id="takeError" class="error" role="alert"></p>
+      <button type="submit" class="btn primary big">Submit response</button>
+      <p class="muted">Demo only: your response is saved in this browser, not sent anywhere.</p>
+    </form>
+    <div id="takeThanks" hidden>
+      <h3>Thank you - response recorded.</h3>
+      <p class="muted">Your answers were saved locally in this browser. You can view them under Results.</p>
+      <div class="actions">
+        <button type="button" id="thanksResultsBtn" class="btn primary">View results</button>
+        <button type="button" id="thanksCloseBtn" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<footer>
+  <p>OpinionDesk - demo survey builder, local-only data, sample responses are labelled.</p>
+  <p class="credit">Built by MITHAIGHAR TOUFIQ</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
